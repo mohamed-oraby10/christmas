@@ -65,7 +65,6 @@ class _ZipperScreenState extends State<ZipperScreen>
   }
 }
 
-/// السوستة: نصين قماش بيتفتحوا على شكل V من فوق لتحت
 class ZipperPainter extends CustomPainter {
   ZipperPainter(this.progress, this.startY) : super(repaint: progress);
 
@@ -76,9 +75,7 @@ class ZipperPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height, cx = w / 2;
     final p = progress.value;
-    // مكان السحاب (بينزل لحد ضعف طول الشاشة علشان تفتح كلها)
     final sy = startY + p * (h * 2 - startY);
-    // نص عرض الفتحة عند أي ارتفاع
     double half(double y) => p == 0 ? 0 : w * max(0.0, sy - y) / h;
 
     final fabric = Paint()
@@ -104,7 +101,6 @@ class ZipperPainter extends CustomPainter {
       canvas.drawPath(path, fabric);
     }
 
-    // سنان السوستة
     final tooth = Paint()..color = const Color(0xFFE9C46A);
     void drawTooth(double x, double y) => canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -117,15 +113,12 @@ class ZipperPainter extends CustomPainter {
     for (double y = 0; y < h; y += 8) {
       final leftTurn = (y ~/ 8).isEven;
       if (y < sy) {
-        // الجزء المفتوح: سنان على الحرفين
         drawTooth(cx + (leftTurn ? -1 : 1) * (half(y) + 3), y);
       } else {
-        // الجزء المقفول: سنان متعشقة في النص
         drawTooth(cx + (leftTurn ? -3 : 3), y);
       }
     }
 
-    // السحاب والدلاية
     if (sy < h + 80) {
       final body = RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset(cx, sy), width: 34, height: 40),
@@ -149,7 +142,6 @@ class ZipperPainter extends CustomPainter {
   bool shouldRepaint(ZipperPainter old) => old.startY != startY;
 }
 
-/// المشهد: سما، قمر، أرض تلج، شجرة بلمبات، وتلج بينزل
 class ChristmasPainter extends CustomPainter {
   ChristmasPainter(this.time) : super(repaint: time);
 
@@ -173,7 +165,6 @@ class ChristmasPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height, cx = w / 2, t = time.value;
 
-    // السما
     canvas.drawRect(
       Offset.zero & size,
       Paint()
@@ -184,12 +175,10 @@ class ChristmasPainter extends CustomPainter {
         ).createShader(Offset.zero & size),
     );
 
-    // القمر
     final moon = Offset(w * 0.82, h * 0.2);
     canvas.drawCircle(moon, 44, Paint()..color = const Color(0x22FFF4CC));
     canvas.drawCircle(moon, 26, Paint()..color = const Color(0xFFFFF4CC));
 
-    // الأرض
     final ground = Path()
       ..moveTo(0, h * 0.82)
       ..quadraticBezierTo(w * 0.3, h * 0.76, cx, h * 0.81)
@@ -202,7 +191,6 @@ class ChristmasPainter extends CustomPainter {
     _tree(canvas, size, t);
     _santa(canvas, size, t);
 
-    // الهدايا: تحت الشجرة وجمب بابا نويل
     final u = min(w, h * 0.55);
     void gift(double x, double bottom, double s, Color box, Color ribbon) {
       final rect = Rect.fromLTWH(x - s / 2, h * bottom - s, s, s);
@@ -213,7 +201,6 @@ class ChristmasPainter extends CustomPainter {
         fill,
       );
       canvas.drawRect(Rect.fromLTWH(x - s * 0.08, rect.top, s * 0.16, s), band);
-      // الغطا
       canvas.drawRect(
         Rect.fromLTWH(rect.left - 2, rect.top, s + 4, s * 0.2),
         fill,
@@ -222,7 +209,6 @@ class ChristmasPainter extends CustomPainter {
         Rect.fromLTWH(x - s * 0.08, rect.top, s * 0.16, s * 0.2),
         band,
       );
-      // الفيونكة
       for (final d in [-1.0, 1.0]) {
         canvas.drawOval(
           Rect.fromCenter(
@@ -245,7 +231,6 @@ class ChristmasPainter extends CustomPainter {
     gift(w * 0.79, 0.905, u * 0.085, red, white);
     gift(w * 0.68, 0.895, u * 0.07, gold, blue);
 
-    // التلج
     final snow = Paint()..color = const Color(0xDDFFFFFF);
     for (final f in _flakes) {
       final y = ((f.y + t * f.speed) % 1.0) * h;
@@ -261,7 +246,6 @@ class ChristmasPainter extends CustomPainter {
     final tw = th * 0.64;
     final apex = base - th;
 
-    // الجذع
     canvas.drawRect(
       Rect.fromLTWH(cx - tw * 0.07, base - th * 0.12, tw * 0.14, th * 0.13),
       Paint()..color = const Color(0xFF6B4226),
@@ -274,13 +258,11 @@ class ChristmasPainter extends CustomPainter {
       Color(0xFFFF8FD0),
     ];
 
-    // 4 طبقات: من تحت لفوق
     for (var i = 0; i < 4; i++) {
       final top = apex + th * (0.51 - i * 0.17);
       final bottom = apex + th * (0.91 - i * 0.19);
       final half = tw * (0.5 - i * 0.08);
 
-      // حرف سفلي مموج
       final path = Path()
         ..moveTo(cx, top)
         ..quadraticBezierTo(
@@ -305,7 +287,6 @@ class ChristmasPainter extends CustomPainter {
           ).createShader(Rect.fromLTRB(cx - half, top, cx + half, bottom)),
       );
 
-      // شريط دهبي
       canvas.drawPath(
         Path()
           ..moveTo(cx - half * 0.6, bottom - th * 0.09)
@@ -322,7 +303,6 @@ class ChristmasPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
 
-      // كور بتلمع
       final count = 6 - i;
       for (var j = 0; j < count; j++) {
         final f = j / (count - 1);
@@ -346,7 +326,6 @@ class ChristmasPainter extends CustomPainter {
       }
     }
 
-    // النجمة
     final r = th * 0.06 * (1 + 0.08 * sin(2 * pi * t * 8));
     final star = Path();
     for (var i = 0; i < 10; i++) {
@@ -364,7 +343,6 @@ class ChristmasPainter extends CustomPainter {
     canvas.drawPath(star, Paint()..color = const Color(0xFFFFD23F));
   }
 
-  /// بابا نويل مرسوم على مساحة 100×160 وبعدين بيتكبر
   void _santa(Canvas canvas, Size size, double t) {
     final w = size.width, h = size.height;
     final k = min(w * 0.34 / 100, h * 0.27 / 160);
@@ -389,13 +367,11 @@ class ChristmasPainter extends CustomPainter {
     void dot(double x, double y, double r, Paint p) =>
         canvas.drawCircle(Offset(x, y), r, p);
 
-    // الرجلين والبوت
     box(29, 128, 17, 22, red);
     box(54, 128, 17, 22, red);
     box(22, 146, 26, 14, black);
     box(52, 146, 26, 14, black);
 
-    // دراع شمال ثابت
     canvas.save();
     canvas.translate(26, 80);
     canvas.rotate(0.45);
@@ -404,7 +380,6 @@ class ChristmasPainter extends CustomPainter {
     dot(0, 50, 8, black);
     canvas.restore();
 
-    // دراع يمين بيشاور
     canvas.save();
     canvas.translate(74, 82);
     canvas.rotate(-2.3 + sin(2 * pi * t * 10) * 0.3);
@@ -413,16 +388,13 @@ class ChristmasPainter extends CustomPainter {
     dot(0, 50, 8, black);
     canvas.restore();
 
-    // الجسم والحزام
     canvas.drawOval(const Rect.fromLTWH(18, 66, 64, 76), red);
     box(45, 70, 10, 66, white);
     box(20, 108, 60, 12, black);
     box(42, 106, 16, 16, gold);
     box(46, 110, 8, 8, black);
 
-    // الوش
     dot(50, 49, 22, skin);
-    // الدقن
     for (final c in const [
       [31.0, 62.0, 11.0],
       [40.0, 72.0, 13.0],
@@ -433,7 +405,6 @@ class ChristmasPainter extends CustomPainter {
     ]) {
       dot(c[0], c[1], c[2], white);
     }
-    // العيون والخدود والمناخير والشنب
     dot(42, 45, 2.8, black);
     dot(58, 45, 2.8, black);
     final cheek = Paint()..color = const Color(0x66E5383B);
@@ -443,7 +414,6 @@ class ChristmasPainter extends CustomPainter {
     canvas.drawOval(const Rect.fromLTWH(48, 55, 20, 11), white);
     dot(50, 53, 5.5, Paint()..color = const Color(0xFFE5898B));
 
-    // الطاقية
     canvas.drawPath(
       Path()
         ..moveTo(27, 34)
